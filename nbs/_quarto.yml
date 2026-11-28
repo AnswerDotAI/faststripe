@@ -9,7 +9,6 @@ format:
     theme: cosmo
     css: styles.css
     toc: true
-    keep-md: true
   commonmark: default
 
 website:
@@ -34,14 +33,5 @@ website:
         aria-label: Answer.ai Twitter
   sidebar:
     style: floating
-    contents:
-      - text: "Get Started"
-        href: index.ipynb
-      - section: "How To"
-        contents: how_to/*
-      - section: Explanations
-        contents: explains/*
-      - section: Reference
-        contents: reference/*
 
-metadata-files: [nbdev.yml]
+metadata-files: [nbdev.yml, sidebar.yml]

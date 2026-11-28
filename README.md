@@ -36,13 +36,13 @@ pip install git+https://github.com/AnswerDotAI/faststripe.git
 
 ## Versioning
 
-FastStripe versions follow Stripe’s API versioning scheme (e.g., `2025.05.28.x`). Each FastStripe release is pinned to a specific Stripe API version, ensuring:
+FastStripe versions follow Stripe’s API versioning scheme (e.g., `2026.10.28.post0`). Each FastStripe release is pinned to a specific Stripe API version, ensuring:
 
 - **Stability**: Your code won’t break when Stripe updates their API
-- **Predictability**: Same behavior across all environments  
+- **Predictability**: Same behavior across all environments\
 - **Compatibility**: Choose the Stripe API version that works for your application
 
-When you install FastStripe, you get a specific snapshot of the Stripe API that’s been tested and validated. The minor version represents non-breaking changes we add such as better higher-level APIs.
+When you install FastStripe, you get a specific snapshot of the Stripe API that’s been tested and validated. The `.postN` suffix represents non-breaking changes we add such as better higher-level APIs.
 
 ## Step 2: Get your API key
 
@@ -65,7 +65,7 @@ sapi = StripeApi(api_key='sk_test_your_test_key_here')
 sapi.v1.customers.post
 ```
 
-<div class="prose" markdown="1">
+<div class="prose" data-markdown="1">
 
 Create a customer
 
