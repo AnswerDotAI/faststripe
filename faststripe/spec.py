@@ -6,7 +6,8 @@ __all__ = ['oapi_url', 'update_version']
 # %% ../nbs/00_spec.ipynb #4ea88bd2
 from fastcore.net import *
 from fastcore.utils import *
-from nbdev.config import set_version, get_config
+from fastcore.project import set_version
+from nbdev.config import get_config
 
 import os, pprint, re
 
@@ -16,11 +17,11 @@ oapi_url = 'https://raw.githubusercontent.com/stripe/openapi/refs/heads/master/l
 def update_version():
     'Update the version to the latest version of the Stripe API and the endpoints file.'
     sspec = urljson(oapi_url)
-    stripe_version = sspec['info']['version'].split('.')[0].replace('-', '.')
+    stripe_version = '.'.join(str(int(p)) for p in sspec['info']['version'].split('.')[0].split('-'))
 
     cfg = get_config()
-    if cfg.version.rsplit('.', 1)[0] == stripe_version: return
-    set_version(cfg.lib_path, stripe_version + '.0')
+    if '.'.join(cfg.version.split('.')[:3]) == stripe_version: return
+    set_version(cfg.lib_path, f'{stripe_version}.post0')
     txt = f"sspec = {pprint.pformat(sspec, width=360, sort_dicts=False)}\n"
     compile(txt, "faststripe/stripe_spec.py", "exec")
     (cfg.config_path/'faststripe/stripe_spec.py').write_text(txt)
