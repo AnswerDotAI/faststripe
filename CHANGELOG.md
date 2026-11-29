@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 2026.11.18.post0
+
+### Bugs Squashed
+
+- Normalize Stripe spec versions to PEP 440 and use fastcore.project.`set_version` ([#24](https://github.com/AnswerDotAI/faststripe/pull/24)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 2026.09.30.1
 
 ### New Features
