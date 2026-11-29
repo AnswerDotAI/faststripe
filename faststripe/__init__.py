@@ -1,4 +1,4 @@
-__version__ = "2026.9.30.2"
+__version__ = "2026.11.18.post0"
 
 from .core import *
 
