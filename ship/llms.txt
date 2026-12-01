@@ -18,16 +18,16 @@ Here are some tips on using FastStripe:
 
 ## Tutorials
 
-- [One-time Payments](https://stripe.fast.ai/how_to/one_time_payments.html.md): Create simple payment links and process one-time charges
-- [Subscriptions](https://stripe.fast.ai/how_to/subscriptions.html.md): Set up recurring billing and subscription management
-- [Customer Management](https://stripe.fast.ai/how_to/customer_management.html.md): Create and manage customer records
-- [Webhooks](https://stripe.fast.ai/how_to/webhooks.html.md): Handle Stripe webhook events in your application
+- [One-time Payments](https://stripe.fast.ai/how_to/one_time_payments.md): Create simple payment links and process one-time charges
+- [Subscriptions](https://stripe.fast.ai/how_to/subscriptions.md): Set up recurring billing and subscription management
+- [Customer Management](https://stripe.fast.ai/how_to/customer_management.md): Create and manage customer records
+- [Webhooks](https://stripe.fast.ai/how_to/webhooks.md): Handle Stripe webhook events in your application
 
 ## Architecture & Implementation
 
-- [Architecture Overview](https://stripe.fast.ai/explains/architecture.html.md): Core design patterns and dynamic API generation
-- [OpenAPI Integration](https://stripe.fast.ai/explains/openapi_integration.html.md): How FastStripe uses Stripe's OpenAPI spec
+- [Architecture Overview](https://stripe.fast.ai/explains/architecture.md): Core design patterns and dynamic API generation
+- [OpenAPI Integration](https://stripe.fast.ai/explains/openapi_integration.md): How FastStripe uses Stripe's OpenAPI spec
 
 ## API Reference
 
-- [Core API](https://stripe.fast.ai/reference/api_reference.html.md): Complete reference for all FastStripe classes and methods
+- [Core API](https://stripe.fast.ai/reference/api_reference.md): Complete reference for all FastStripe classes and methods
