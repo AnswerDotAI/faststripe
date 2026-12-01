@@ -12,15 +12,15 @@ license = "Apache-2.0"
 authors = [{name = "ncoop57", email = "nathanacooper@proton.me"}]
 keywords = ['nbdev', 'jupyter', 'notebook', 'python']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
-dependencies = ['fastcore>=2.3.1', 'fastspec>=0.2.1', 'nbdev>=3']
+dependencies = ['fastcore>=2.3.1', 'fastspec>=0.2.1', 'fastship>=0.1.20']
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/faststripe"
 Documentation = "https://AnswerDotAI.github.io/faststripe"
 
-[project.entry-points.nbdev]
-faststripe = "faststripe._modidx:d"
 
+[project.entry-points.fastship]
+faststripe = "faststripe._modidx:d"
 [project.optional-dependencies]
 dev = ['python-fasthtml', 'psutil']
 
@@ -33,11 +33,31 @@ version = {attr = "faststripe.__version__"}
 [tool.setuptools.packages.find]
 include = ["faststripe"]
 
-[tool.nbdev]
-to_meta = ["export"]
-allowed_metadata_keys = ['solveit']
-allowed_cell_metadata_keys = ['solveit_ai']
-custom_sidebar = false
-
 [tool.chkstyle]
 skip_paths = ["faststripe/stripe_spec.py", "faststripe/endpoints.py"]
+
+[tool.fastship]
+to-meta = ["export"]
+allowed-metadata-keys = ['solveit']
+allowed-cell-metadata-keys = ['solveit_ai']
+math = "dollars"
+title = "faststripe"
+site-url = "https://AnswerDotAI.github.io/faststripe"
+description = "Fastest way to use the Stripe API in python"
+open-graph = true
+twitter-card = true
+toc = true
+
+[[tool.fastship.nav-links]]
+text = "Home"
+href = "https://stripe.fast.ai"
+
+[[tool.fastship.tools]]
+icon = "github"
+href = "https://github.com/answerdotai/faststripe"
+label = "GitHub"
+
+[[tool.fastship.tools]]
+icon = "x"
+href = "https://x.com/answerdotai"
+label = "Answer.ai Twitter"

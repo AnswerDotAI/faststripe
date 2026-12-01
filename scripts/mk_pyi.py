@@ -36,11 +36,11 @@ class _StripeResourceGroup:
         for n, m in v.items():
             methods.append(f'\tdef {n}{m.__signature__}:\n\t\t"""{m.__doc__}"""\n\t\t...')
         
-        cls_def = f'''
+        body = '\n'.join(methods)
+        classes.append(f'''
 class {k.title()}(_StripeResourceGroup):
-{'\n'.join(methods)}
-'''
-        classes.append(cls_def)
+{body}
+''')
     
     # Write complete pyi file
     full_content = base_content + '\n'.join(attrs) + '\n' + base_cls + '\n'.join(classes)
