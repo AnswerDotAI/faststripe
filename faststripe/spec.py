@@ -6,8 +6,7 @@ __all__ = ['oapi_url', 'update_version']
 # %% #4ea88bd2
 from fastcore.net import *
 from fastcore.utils import *
-from fastcore.project import set_version
-from fastship.config import get_config
+from fastship.config import get_config, version_source
 
 import os, pprint, re
 
@@ -20,9 +19,10 @@ def update_version():
     stripe_version = '.'.join(str(int(p)) for p in sspec['info']['version'].split('.')[0].split('-'))
 
     cfg = get_config()
-    if '.'.join(cfg.version.split('.')[:3]) == stripe_version: return
-    set_version(cfg.lib_path, f'{stripe_version}.post0')
+    current,write_version = version_source(cfg)
+    if '.'.join(current.split('.')[:3]) == stripe_version: return
+    write_version(f'{stripe_version}.post0')
     txt = f"sspec = {pprint.pformat(sspec, width=360, sort_dicts=False)}\n"
     compile(txt, "faststripe/stripe_spec.py", "exec")
     (cfg.config_path/'faststripe/stripe_spec.py').write_text(txt)
-    print(f"Updated version to {get_config().version}")
+    print(f"Updated version to {cfg.version}")

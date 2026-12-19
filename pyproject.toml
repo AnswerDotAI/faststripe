@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "faststripe"
-dynamic = ["version"]
 description = "Fastest way to use the Stripe API in python"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,6 +12,7 @@ authors = [{name = "ncoop57", email = "nathanacooper@proton.me"}]
 keywords = ['nbdev', 'jupyter', 'notebook', 'python']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ['fastcore>=2.3.1', 'fastspec>=0.2.1', 'fastship>=0.1.20']
+version = "2026.11.18.post1"
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/faststripe"
@@ -26,9 +26,6 @@ dev = ['python-fasthtml', 'psutil']
 
 [project.scripts]
 faststripe_update = "faststripe.spec:update_version"
-
-[tool.setuptools.dynamic]
-version = {attr = "faststripe.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["faststripe"]
