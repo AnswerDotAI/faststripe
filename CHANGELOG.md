@@ -2,6 +2,17 @@
 
 <!-- do not remove -->
 
+## 2026.11.18.post1
+
+### New Features
+
+- Port runtime nbdev imports to fastship, fix mk_pyi.py f-string, and migrate layout ([#25](https://github.com/AnswerDotAI/faststripe/pull/25)), thanks to [@jph00](https://github.com/jph00)
+
+### Bug Fixes
+
+- Report missing webhook signatures consistently ([#26](https://github.com/AnswerDotAI/faststripe/pull/26)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 2026.11.18.post0
 
 ### Bugs Squashed
