@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 2026.11.18.post2
+
+### New Features
+
+- Remove the obsolete generated Stripe endpoint table ([#27](https://github.com/AnswerDotAI/faststripe/pull/27)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 2026.11.18.post1
 
 ### New Features
