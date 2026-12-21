@@ -14,9 +14,8 @@ from fastcore.net import *
 from fastcore.utils import *
 from collections import deque
 from fastspec.spec import SpecParser
-from fastspec.oapi import OpenAPIClient, OpFunc
+from fastspec.oapi import OpenAPIClient
 from fasttransport.core import AsyncTransport
-from fastcore.apisurface import mk_groups
 from .stripe_spec import sspec
 
 import json,hmac,hashlib,time,re,httpx2,asyncio
@@ -47,7 +46,7 @@ class StripeError(Exception):
 class StripeSignatureError(Exception): pass
 
 # %% #ef6de504
-def camel(s): return s.replace('.','_').replace('_',' ').title().replace(' ','')
+def camel(s): return to_pascal(s, '._ ')
 
 class StripeObject(AttrDict):
     def __repr__(self): return f"{type(self).__name__}(id={self.get('id')})"
@@ -60,9 +59,8 @@ def s2obj(x):
     if isinstance(x, list): return L(x).map(s2obj)
     if not isinstance(x, dict): return x
     o = x.get('object')
-    d = AttrDict({k:s2obj(v) for k,v in x.items()})
-    if not isinstance(o, str): return d
-    res = _objs.get(o, StripeObject)(d)
+    cls = _objs.get(o, StripeObject) if isinstance(o, str) else AttrDict
+    res = cls((k,s2obj(v)) for k,v in x.items())
     if o=='event' and 'data' in res and 'object' in res.data: res.data = res.data.object
     return res
 
@@ -96,11 +94,8 @@ class StripeApi(OpenAPIClient):
         self.service_name = service_name
         self.headers = {'Authorization': f'Bearer {self.api_key}'}
         self.headers |= headers or {}
-        self.transport = StripeTransport(timeout=timeout, base_headers=self.headers)
-        self.ops = [OpFunc(o, self.transport, pspec.base_url, _form_encoder) for o in pspec.ops]
-        self.func_dict = {f"{o.path}:{o.verb.upper()}": o for o in self.ops}
-        self.groups = mk_groups(self.ops)
-        for k,v in self.groups.items(): setattr(self, k, v)
+        transport = StripeTransport(timeout=timeout, base_headers=self.headers)
+        super().__init__(pspec, transport=transport, form_encoder=_form_encoder)
 
 # %% #a99be92c
 async def paged(oper, *args, **kwargs):
@@ -120,6 +115,7 @@ async def pages(oper, *args, **kwargs):
 # %% #a5730b15
 def verify_webhook(payload, sig_header, secret, tolerance=300):
     "Verify a Stripe webhook signature, accepting any of multiple v1 entries"
+    if not sig_header: raise StripeSignatureError('Missing Stripe-Signature header')
     if hasattr(payload, 'decode'): payload = payload.decode('utf-8')
     parts = [p.split('=', 1) for p in sig_header.split(',')]
     if any(len(p) != 2 for p in parts): raise StripeSignatureError('Unable to parse signature header')
