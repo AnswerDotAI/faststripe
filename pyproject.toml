@@ -31,7 +31,7 @@ faststripe_update = "faststripe.spec:update_version"
 include = ["faststripe"]
 
 [tool.chkstyle]
-skip_paths = ["faststripe/stripe_spec.py", "faststripe/endpoints.py"]
+skip_paths = ["faststripe/stripe_spec.py"]
 
 [tool.fastship]
 to-meta = ["export"]
