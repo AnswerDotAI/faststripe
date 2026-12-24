@@ -12,7 +12,7 @@ authors = [{name = "ncoop57", email = "nathanacooper@proton.me"}]
 keywords = ['nbdev', 'jupyter', 'notebook', 'python']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ['fastcore>=2.3.1', 'fastspec>=0.2.2', 'fastship>=0.1.20']
-version = "2026.11.18.post3"
+version = "2026.11.18.post4"
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/faststripe"
