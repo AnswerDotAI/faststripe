@@ -135,6 +135,12 @@ class StripeListener:
     def __init__(self, url, proc=None, secret=None):
         store_attr()
         self.log = deque(maxlen=200)
+    async def _drain(self, until_ready=False):
+        "Keep reading the CLI's output so a full pipe never blocks it"
+        async for raw in self.proc.stdout:
+            line = raw.decode().rstrip()
+            self.log.append(line)
+            if until_ready and 'Ready!' in line: return line
     def close(self):
         if self.proc and self.proc.returncode is None: self.proc.terminate()
     def __repr__(self): return f'StripeListener({self.url!r}, secret={self.secret and self.secret[:9]+"…"!r})'
@@ -146,6 +152,11 @@ def _listening(url):
     import psutil
     return any(url in c and 'listen' in c and Path(c[0]).stem == 'stripe' for p in psutil.process_iter(['cmdline']) if (c := p.info['cmdline']))
 
+async def _stripe_cli(*args, api_key):
+    api_key = ifnone(api_key, os.getenv('STRIPE_SECRET_KEY'))
+    auth = ['--api-key', api_key] if api_key else []
+    return await asyncio.create_subprocess_exec('stripe', *args, *auth, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+
 async def stripe_listen(
     url, # Where the CLI forwards events, e.g. `http://localhost:8000/webhook`
     events=None, # Event name or sequence to forward; None subscribes to all snapshot events (`--all-snapshot`)
@@ -154,27 +165,18 @@ async def stripe_listen(
 ):
     "Start `stripe listen --forward-to url` unless one is already running, and wait for the CLI to report ready"
     if _listening(url): return StripeListener(url)
-    api_key = ifnone(api_key, os.getenv('STRIPE_SECRET_KEY'))
-    ev_args = ['--events', events if isinstance(events, str) else ','.join(events)] if events else ['--all-snapshot']
-    args = ['listen', '--skip-update', *ev_args, '--forward-to', url] + (['--api-key', api_key] if api_key else [])
-    proc = await asyncio.create_subprocess_exec('stripe', *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+    ev_args = ['--events', ','.join(listify(events))] if events else ['--all-snapshot']
+    proc = await _stripe_cli('listen', '--skip-update', *ev_args, '--forward-to', url, api_key=api_key)
     res = StripeListener(url, proc)
-    async def _ready():
-        async for line in proc.stdout:
-            res.log.append(line := line.decode().rstrip())
-            if 'Ready!' in line: return line
-    try: line = await asyncio.wait_for(_ready(), timeout)
-    except TimeoutError:
+    try: line = await asyncio.wait_for(res._drain(until_ready=True), timeout)
+    except BaseException as e:
         res.close()
-        raise TimeoutError(f'stripe listen did not report ready in {timeout}s:\n' + '\n'.join(res.log)) from None
+        if isinstance(e, TimeoutError): raise TimeoutError(f'stripe listen did not report ready in {timeout}s:\n' + '\n'.join(res.log)) from None
+        raise
     if not line: raise RuntimeError('stripe listen exited:\n' + '\n'.join(res.log))
     res.secret = first(re.findall(r'whsec_\w+', line))
-    asyncio.create_task(_drain(proc, res.log))
+    res._reader = asyncio.create_task(res._drain())
     return res
-
-async def _drain(proc, log):
-    "Keep reading the CLI's output so a full pipe never blocks it"
-    async for line in proc.stdout: log.append(line.decode().rstrip())
 
 # %% #6cc5f534
 async def stripe_trigger(
@@ -183,9 +185,8 @@ async def stripe_trigger(
     api_key=None, # Stripe secret key for the CLI; `STRIPE_SECRET_KEY` if None, and the CLI's own login when that is unset too
 ):
     "Run `stripe trigger event`, returning the CLI's output once the event has been sent"
-    api_key = ifnone(api_key, os.getenv('STRIPE_SECRET_KEY'))
-    args = ['trigger', event] + (['--api-key', api_key] if api_key else []) + [a for k,v in (overrides or {}).items() for a in ('--override', f'{k}={v}')]
-    proc = await asyncio.create_subprocess_exec('stripe', *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+    args = [a for k,v in (overrides or {}).items() for a in ('--override', f'{k}={v}')]
+    proc = await _stripe_cli('trigger', event, *args, api_key=api_key)
     out = (await proc.communicate())[0].decode()
     if proc.returncode: raise RuntimeError(f'stripe trigger failed:\n{out}')
     return out

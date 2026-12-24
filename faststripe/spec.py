@@ -8,21 +8,24 @@ from fastcore.net import *
 from fastcore.utils import *
 from fastship.config import get_config, version_source
 
-import os, pprint, re
+import pprint
 
 # %% #45d23543
 oapi_url = 'https://raw.githubusercontent.com/stripe/openapi/refs/heads/master/latest/openapi.spec3.json'
 
 def update_version():
-    'Update the version to the latest version of the Stripe API and the endpoints file.'
-    sspec = urljson(oapi_url)
-    stripe_version = '.'.join(str(int(p)) for p in sspec['info']['version'].split('.')[0].split('-'))
-
+    "Refresh the bundled Stripe schema and package version when Stripe releases a new API date."
     cfg = get_config()
+    if cfg.lib_name!='faststripe': raise ValueError("Run faststripe_update from the faststripe checkout")
     current,write_version = version_source(cfg)
-    if '.'.join(current.split('.')[:3]) == stripe_version: return
-    write_version(f'{stripe_version}.post0')
+    sspec = urljson(oapi_url)
+    api_date = sspec['info']['version'].partition('.')[0]
+    version = '.'.join(str(int(p)) for p in api_date.split('-'))
+    if current.partition('.post')[0]==version: return
+
+    path = cfg.lib_path/'stripe_spec.py'
     txt = f"sspec = {pprint.pformat(sspec, width=360, sort_dicts=False)}\n"
-    compile(txt, "faststripe/stripe_spec.py", "exec")
-    (cfg.config_path/'faststripe/stripe_spec.py').write_text(txt)
+    compile(txt, path, "exec")
+    path.write_text(txt)
+    write_version(f'{version}.post0')
     print(f"Updated version to {cfg.version}")
