@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 2026.11.18.post3
+
+### Bug Fixes
+
+- Clean up interrupted listeners and update the schema before the package version ([#28](https://github.com/AnswerDotAI/faststripe/pull/28)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 2026.11.18.post2
 
 ### New Features
