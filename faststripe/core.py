@@ -66,16 +66,12 @@ def s2obj(x):
 
 # %% #5cc4142b
 def _form_encoder(data, prefix=''):
-    'Flatten a dictionary of data so that it can be used in a request body.'
-    if not data: return {}
+    "Flatten nested dicts and lists into Stripe form fields such as line_items[0][price]."
     result = {}
-    for k,v in data.items():
+    items = enumerate(data) if isinstance(data, list) else (data or {}).items()
+    for k,v in items:
         key = f'{prefix}[{k}]' if prefix else k
-        if isinstance(v, dict): result.update(_form_encoder(v, key))
-        elif isinstance(v, list): 
-            for i,item in enumerate(v):
-                if isinstance(item, dict): result.update(_form_encoder(item, f'{key}[{i}]'))
-                else: result[f'{key}[{i}]'] = item
+        if isinstance(v, (dict, list)): result.update(_form_encoder(v, key))
         else: result[key] = v
     return result
 
