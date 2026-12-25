@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 2026.11.18.post4
+
+### Bug Fixes
+
+- Encode nested lists correctly in Stripe form fields ([#29](https://github.com/AnswerDotAI/faststripe/pull/29)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 2026.11.18.post3
 
 ### Bug Fixes
