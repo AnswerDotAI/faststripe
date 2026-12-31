@@ -194,6 +194,13 @@ async def parse_webhook(self:StripeApi, req):
     return s2obj(json.loads(evt))
 
 # %% #af1cebac
+_service_key = 'STRIPE_SERVICE_NAME'
+
+@patch(as_prop=True)
+def service_metadata(self:StripeApi):
+    "Metadata to attach to an object for service-specific webhook routing."
+    return {_service_key:self.service_name} if self.service_name else {}
+
 def _metadata(evt):
     "Return metadata used for service routing from a Stripe event or object."
     obj = getattr(evt, 'data', evt)
@@ -203,5 +210,5 @@ def _metadata(evt):
 def filter_evt(self:StripeApi, evt):
     "Return True if `evt` belongs to this StripeApi service."
     if not self.service_name: return True
-    return _metadata(evt).get("STRIPE_SERVICE_NAME") == self.service_name
+    return _metadata(evt).get(_service_key) == self.service_name
 
