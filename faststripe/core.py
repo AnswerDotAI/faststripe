@@ -1,4 +1,4 @@
-"""Async Stripe API client generated from Stripe's OpenAPI spec, with object conversion, pagination helpers, and webhook verification.
+"""Stripe API client generated from Stripe's OpenAPI spec, with object conversion, pagination, and webhook verification.
 
 Docs: https://AnswerDotAI.github.io/faststripe/core.md"""
 
@@ -6,12 +6,12 @@ Docs: https://AnswerDotAI.github.io/faststripe/core.md"""
 
 # %% auto #0
 __all__ = ['sspec', 'pspec', 'obj_typs', 'stripe_group', 'StripeError', 'StripeSignatureError', 'camel', 'StripeObject', 's2obj',
-           'StripeTransport', 'StripeApi', 'paged', 'pages', 'verify_webhook', 'StripeListener', 'stripe_listen',
-           'stripe_trigger']
+           'StripeTransport', 'StripeApi', 'verify_webhook', 'StripeListener', 'stripe_listen', 'stripe_trigger']
 
 # %% #039eaef3
 from fastcore.net import *
 from fastcore.utils import *
+from fastcore.meta import delegates
 from collections import deque
 from fastspec.spec import SpecParser
 from fastspec.oapi import OpenAPIClient
@@ -52,7 +52,7 @@ class StripeObject(AttrDict):
     def __repr__(self): return f"{type(self).__name__}(id={self.get('id')})"
 
 obj_typs = sorted({e for s in sspec['components']['schemas'].values()
-                   for e in s.get('properties', {}).get('object', {}).get('enum', [])})
+    for e in s.get('properties', {}).get('object', {}).get('enum', [])})
 _objs = {o: type(camel(o), (StripeObject,), {}) for o in obj_typs}
 
 def s2obj(x):
@@ -64,7 +64,18 @@ def s2obj(x):
     if o=='event' and 'data' in res and 'object' in res.data: res.data = res.data.object
     return res
 
-# %% #5cc4142b
+# %% #4c3fddfb
+def _next_page(page, headers, params):
+    "Return the next page URL or cursor dict for Stripe v2, search, or v1 list responses."
+    if not isinstance(page, dict): return None
+    if 'next_page_url' in page: return (page['next_page_url'] or '').strip() or None
+    if not page.get('has_more'): return None
+    if page.get('object') == 'search_result' or 'next_page' in page: return {'page': page['next_page']} if page.get('next_page') else None
+    if params.get('ending_before'): return None
+    data = page.get('data')
+    if isinstance(data, (list, tuple, L)) and data and isinstance(data[-1], dict) and data[-1].get('id'): return {'starting_after': data[-1]['id']}
+
+# %% #2e07345f
 def _form_encoder(data, prefix=''):
     "Flatten nested dicts and lists into Stripe form fields such as line_items[0][price]."
     result = {}
@@ -75,38 +86,26 @@ def _form_encoder(data, prefix=''):
         else: result[key] = v
     return result
 
+# %% #5cc4142b
 class StripeTransport(AsyncTransport):
-    async def request(self, *args, raw=False, **kwargs):
-        try: res = await super().request(*args, raw=raw, **kwargs)
+    def decode(self, resp): return s2obj(super().decode(resp))
+    async def request(self, *args, **kwargs):
+        try: return await super().request(*args, **kwargs)
         except httpx2.HTTPStatusError as e: raise StripeError(e) from None
-        return res if raw else s2obj(res)
 
 class StripeApi(OpenAPIClient):
+    @delegates(OpenAPIClient.__init__, but=['spec', 'form_encoder', 'next_page'])
     def __init__(self, api_key=None, webhook_key=None, publishable_key=None,
-                 service_name='faststripe', headers=None, timeout=60.0):
+        service_name='faststripe', headers=None, timeout=60.0, **kwargs):
         self.api_key = ifnone(api_key, os.getenv('STRIPE_SECRET_KEY', os.getenv('STRIPE_API_KEY')))
         self.webhook_key = ifnone(webhook_key, os.getenv('STRIPE_WEBHOOK_SECRET', os.getenv('STRIPE_WEBHOOK_KEY')))
         self.publishable_key = ifnone(publishable_key, os.getenv('STRIPE_PUBLISHABLE_KEY'))
         self.service_name = service_name
         self.headers = {'Authorization': f'Bearer {self.api_key}'}
         self.headers |= headers or {}
-        transport = StripeTransport(timeout=timeout, base_headers=self.headers)
-        super().__init__(pspec, transport=transport, form_encoder=_form_encoder)
+        transport = kwargs.pop('transport', None) or StripeTransport(timeout=timeout, base_headers=self.headers)
+        super().__init__(pspec, transport=transport, form_encoder=_form_encoder, next_page=_next_page, **kwargs)
 
-# %% #a99be92c
-async def paged(oper, *args, **kwargs):
-    """Iterate through all pages of a Stripe API operation."""
-    page = await oper(*args, **kwargs)
-    yield page
-    while page.has_more:
-        last_id = page.data[-1].id
-        page = await oper(*args, starting_after=last_id, **kwargs)
-        yield page
-
-# %% #5b2bae88
-async def pages(oper, *args, **kwargs):
-    "Retrieve all items from all pages of a Stripe API operation."
-    return L([x async for page in paged(oper, *args, **kwargs) for x in page.data])
 
 # %% #a5730b15
 def verify_webhook(payload, sig_header, secret, tolerance=300):
@@ -174,19 +173,6 @@ async def stripe_listen(
     res._reader = asyncio.create_task(res._drain())
     return res
 
-# %% #6cc5f534
-async def stripe_trigger(
-    event, # Event type the CLI should fake, e.g. `payment_intent.succeeded`
-    overrides=None, # Fixture fields to set, e.g. `{'payment_intent:amount': 1000}`
-    api_key=None, # Stripe secret key for the CLI; `STRIPE_SECRET_KEY` if None, and the CLI's own login when that is unset too
-):
-    "Run `stripe trigger event`, returning the CLI's output once the event has been sent"
-    args = [a for k,v in (overrides or {}).items() for a in ('--override', f'{k}={v}')]
-    proc = await _stripe_cli('trigger', event, *args, api_key=api_key)
-    out = (await proc.communicate())[0].decode()
-    if proc.returncode: raise RuntimeError(f'stripe trigger failed:\n{out}')
-    return out
-
 # %% #0070850f
 @patch
 async def parse_webhook(self:StripeApi, req):
@@ -212,3 +198,16 @@ def filter_evt(self:StripeApi, evt):
     if not self.service_name: return True
     return _metadata(evt).get(_service_key) == self.service_name
 
+
+# %% #6cc5f534
+async def stripe_trigger(
+    event, # Event type the CLI should fake, e.g. `payment_intent.succeeded`
+    overrides=None, # Fixture fields to set, e.g. `{'payment_intent:amount': 1000}`
+    api_key=None, # Stripe secret key for the CLI; `STRIPE_SECRET_KEY` if None, and the CLI's own login when that is unset too
+):
+    "Run `stripe trigger event`, returning the CLI's output once the event has been sent"
+    args = [a for k,v in (overrides or {}).items() for a in ('--override', f'{k}={v}')]
+    proc = await _stripe_cli('trigger', event, *args, api_key=api_key)
+    out = (await proc.communicate())[0].decode()
+    if proc.returncode: raise RuntimeError(f'stripe trigger failed:\n{out}')
+    return out
