@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 2026.11.18.post5
+
+### New Features
+
+- Add StripeApi.service_metadata for webhook routing ([#30](https://github.com/AnswerDotAI/faststripe/pull/30)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 2026.11.18.post4
 
 ### Bug Fixes
