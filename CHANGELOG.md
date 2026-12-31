@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 2026.11.18.post6
+
+### New Features
+
+- Adopt `fastspec` `op.pages()`, decode typed objects in `StripeTransport`, and update `how_to` guides ([#31](https://github.com/AnswerDotAI/faststripe/pull/31)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 2026.11.18.post5
 
 ### New Features
